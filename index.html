@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vishwa R — Full Stack Developer</title>
+  <script>
+    // Resolve the palette before the browser can paint the card.
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    let preference;
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") preference = saved;
+    } catch {
+      // Local files and private browsing can restrict storage.
+    }
+
+    function applyTheme() {
+      const theme = preference || (systemTheme.matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      const toggle = document.getElementById("theme-toggle");
+      if (toggle) {
+        const next = theme === "dark" ? "light" : "dark";
+        toggle.setAttribute("aria-label", `Switch to ${next} mode`);
+      }
+    }
+
+    applyTheme();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f7fb;
+      --card: #fff;
+      --text: #111827;
+      --secondary: #526075;
+      --border: #e5e7eb;
+      --accent: #4f46e5;
+      --on-accent: #fff;
+      --tint: #eef0ff;
+      --tag-text: #4338ca;
+      --wash: rgb(79 70 229 / 7%);
+      --shadow: 0 24px 64px -24px rgb(30 36 84 / 20%), 0 4px 12px -4px rgb(30 36 84 / 6%);
+      --gutter: clamp(16px, 4vw, 32px);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #09090b;
+      --card: #151519;
+      --text: #fafafa;
+      --secondary: #b2b2bd;
+      --border: #34343d;
+      --accent: #a5b4fc;
+      --on-accent: #111827;
+      --tint: #242540;
+      --tag-text: #c0caff;
+      --wash: rgb(99 102 241 / 10%);
+      --shadow: 0 24px 64px -24px rgb(0 0 0 / 60%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: flex;
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: var(--gutter);
+      background: radial-gradient(ellipse 560px 480px at center, var(--wash), transparent), var(--page);
+      color: var(--text);
+      font: 1rem/1.5 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+
+    h1, h2, h3, p, ul { margin: 0; }
+    button, summary { cursor: pointer; }
+
+    button {
+      color: inherit;
+      font: inherit;
+      border: 0;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    svg {
+      display: block;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile, dialog {
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      margin: auto;
+    }
+
+    .profile {
+      width: min(100%, 440px);
+      min-width: 0;
+      padding: clamp(20px, 6.5vw, 32px);
+      animation: arrive 380ms ease-out;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-top, .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .monogram {
+      width: 88px;
+      height: 88px;
+      color: var(--accent);
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--secondary);
+      background: var(--card);
+    }
+
+    .icon-button:is(:hover, :focus-visible) {
+      color: var(--accent);
+      background: var(--tint);
+    }
+
+    .icon-button svg {
+      grid-area: 1 / 1;
+      transition: opacity 180ms ease;
+    }
+
+    [data-theme="light"] .sun, [data-theme="dark"] .moon { opacity: 0; }
+
+    /* Keep the previous theme visible outside the expanding circle. */
+    ::view-transition-old(root), ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+      animation: spread-theme 560ms cubic-bezier(0.36, 0, 0.2, 1) both;
+    }
+
+    @keyframes spread-theme {
+      from { clip-path: circle(0px at var(--theme-origin)); }
+      to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+    }
+
+    h1 {
+      margin-top: 24px;
+      font-size: clamp(2rem, 8vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+    }
+
+    .role {
+      margin-top: 4px;
+      color: var(--accent);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--secondary);
+    }
+
+    .bio {
+      margin-block: 24px;
+      text-wrap: pretty;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      padding: 0;
+    }
+
+    .tags li {
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--tag-text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    #view-work {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 32px;
+      padding: 14px 16px;
+      width: 100%;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+      box-shadow: 0 4px 10px -4px rgb(79 70 229 / 35%);
+    }
+
+    #view-work svg { transition: transform 180ms ease; }
+    #view-work:is(:hover, :focus-visible) svg { transform: translateX(4px); }
+
+    /* Only the project list scrolls. The header stays within reach. */
+    html:has(dialog[open]) { overflow: hidden; }
+
+    dialog {
+      --inset: clamp(16px, 5vw, 32px);
+      width: min(620px, 100% - 2 * var(--gutter));
+      max-width: none;
+      max-height: calc(100vh - 2 * var(--gutter));
+      max-height: calc(100dvh - 2 * var(--gutter));
+      padding: 0;
+      overflow: visible;
+      /* Keep the column layout while the closing dialog fades out. */
+      flex-direction: column;
+      transition: opacity 180ms, transform 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete;
+    }
+
+    dialog[open] { display: flex; }
+
+    dialog::backdrop {
+      background: rgb(8 10 28 / 53%);
+      transition: opacity 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete;
+    }
+
+    dialog:not([open]) { opacity: 0; transform: scale(0.98); }
+    dialog:not([open])::backdrop { opacity: 0; }
+
+    @starting-style {
+      dialog[open] { opacity: 0; transform: scale(0.98); }
+      dialog[open]::backdrop { opacity: 0; }
+    }
+
+    .dialog-header {
+      flex: none;
+      align-items: center;
+      padding: 16px var(--inset);
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: clamp(1.25rem, 5.5vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+
+    #projects {
+      padding-inline: var(--inset);
+      margin-bottom: 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding-block: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--secondary) 80%, var(--card)) transparent;
+    }
+
+    article { padding-block: 24px 16px; }
+    article + article {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-heading {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .project-heading svg {
+      width: 44px;
+      height: 44px;
+      padding: 10px;
+      color: var(--accent);
+      background: var(--tint);
+      border-radius: 12px;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    .project-heading p, .highlights {
+      color: var(--secondary);
+      font-size: 0.875rem;
+    }
+
+    article > p { font-size: 0.9375rem; }
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-top: 4px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 0.875rem;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary:focus-visible { outline-offset: 2px; }
+    summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+    details[open] summary svg { transform: rotate(180deg); }
+    .highlights { padding: 4px 0 0 20px; }
+    .highlights li::marker { color: var(--accent); }
+    .highlights li + li { margin-top: 8px; }
+    details .tags { margin-block: 16px 8px; }
+
+    details .tags li {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      background: var(--page);
+      color: var(--secondary);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-height: 480px) {
+      .dialog-header { padding-block: 8px; }
+      #projects { margin-bottom: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .profile { animation: none; }
+      dialog, dialog::backdrop, .icon-button svg, #view-work svg { transition: none; }
+      #view-work:is(:hover, :focus-visible) svg { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="profile">
+    <div class="profile-top">
+      <svg class="monogram" viewBox="0 0 88 88" aria-hidden="true">
+        <circle cx="44" cy="44" r="42" stroke-width="2.5" stroke-dasharray="111 20.95" transform="rotate(-31 44 44)"/>
+        <circle cx="73.7" cy="14.3" r="2.6" fill="currentColor" stroke="none"/>
+        <circle cx="44" cy="44" r="36.5" fill="currentColor" stroke="none"/>
+        <path fill="var(--on-accent)" stroke="none"
+          d="M19.5 31h6.2l7 19.1L39.9 31h16.8c6.5 0 10.3 3.5 10.3 9 0 4-2.2 7-5.9 8.3L68.4 57h-7.2l-6.4-8h-4v8h-5.6V40h5.6v4h5.7c3.1 0 4.8-1.5 4.8-4s-1.7-4-4.8-4H43.9l-8.2 21h-6z"/>
+      </svg>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark mode">
+        <svg class="moon" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/>
+        </svg>
+        <svg class="sun" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <h1>Vishwa R</h1>
+    <p class="role">Full Stack Developer</p>
+    <p class="location">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/>
+        <circle cx="12" cy="10" r="2.75"/>
+      </svg>
+      Rajapalayam, Tamil Nadu, India
+    </p>
+    <p class="bio">I build tools that help people plan their day, track factory work and bill clients.</p>
+    <ul class="tags" aria-label="Skills">
+      <li>Next.js</li>
+      <li>NestJS</li>
+      <li>Problem Solving</li>
+    </ul>
+    <button id="view-work" type="button" aria-haspopup="dialog" aria-controls="showcase">
+      View My Work
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h16m-7-7 7 7-7 7"/>
+      </svg>
+    </button>
+  </main>
+
+  <dialog id="showcase" aria-labelledby="showcase-title">
+    <header class="dialog-header">
+      <h2 id="showcase-title">Selected Projects</h2>
+      <button id="close" class="icon-button" type="button" aria-label="Close projects" autofocus>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 6 12 12M6 18 18 6"/>
+        </svg>
+      </button>
+    </header>
+    <div id="projects"></div>
+  </dialog>
+
+  <script>
+    const projects = [
+      {
+        name: "FlowState",
+        category: "AI productivity planner",
+        icon: '<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6.1 2.8 1.8-1.9M12 14l3-3"/>',
+        summary: "Plan priority tasks, track habit streaks and run focus sessions with an AI coach that knows what’s on your list.",
+        highlights: [
+          "Streams coaching suggestions based on pending tasks and habits, with a built-in fallback when the AI service is unavailable.",
+          "Uses Supabase Row Level Security to separate user data and Realtime to sync progress across devices."
+        ],
+        technologies: ["Next.js 16", "React 19", "TypeScript", "Supabase", "PostgreSQL", "Vercel AI SDK", "Hugging Face"]
+      },
+      {
+        name: "StitchHub ERP",
+        category: "Garment manufacturing",
+        icon: '<rect x="4" y="2.5" width="15" height="3" rx="1.5"/><rect x="4" y="18.5" width="15" height="3" rx="1.5"/><path d="M6 5.5v13m11-13v13M6 10l11-3M6 14l11-3M6 18l11-3q4-1 5 2"/>',
+        summary: "Factory owners track attendance, piece-rate earnings, raw materials and partial dispatches. Workers can review their own work and pay.",
+        highlights: [
+          "Calculates earnings from completed quantities and unit rates, then reconciles monthly earnings with salary payments.",
+          "Exposes 45 tools through the Model Context Protocol (MCP), with input validation, audit logs and confirmation checks for destructive actions."
+        ],
+        technologies: ["React 18", "NestJS 11", "TypeScript", "Prisma", "PostgreSQL", "Workbox", "MCP", "OpenAPI"]
+      },
+      {
+        name: "Vishwa Invoice Studio",
+        category: "Browser-based A4 invoicing",
+        icon: '<path d="M5 3a1 1 0 0 1 1-1h9l4 4v16l-3.5-2-3.5 2-3.5-2L5 22zM14 2v5h5M9 11h6m-6 4h3"/>',
+        summary: "Freelancers can edit invoices beside a live A4 preview, add a signature and export multi-page PDFs directly in the browser.",
+        highlights: [
+          "Resets preview zoom before rendering at 2.5× scale and splits long invoices across A4 pages.",
+          "Converts rupees and paise to words using Indian numbering, supports optional GST and saves drafts and client details locally."
+        ],
+        technologies: ["Vanilla JavaScript", "Vite 8", "HTML5 Canvas", "html2canvas", "jsPDF", "localStorage"]
+      }
+    ];
+
+    const themeButton = document.getElementById("theme-toggle");
+    const workButton = document.getElementById("view-work");
+    const dialog = document.getElementById("showcase");
+    const closeButton = document.getElementById("close");
+    const list = document.getElementById("projects");
+
+    function revealTheme() {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        applyTheme();
+        return;
+      }
+
+      const button = themeButton.getBoundingClientRect();
+      const x = button.left + button.width / 2;
+      const y = button.top + button.height / 2;
+      // Reach the farthest viewport corner from the toggle's center.
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const style = document.documentElement.style;
+      style.setProperty("--theme-origin", `${x}px ${y}px`);
+      style.setProperty("--theme-radius", `${Math.ceil(radius)}px`);
+      const transition = document.startViewTransition(applyTheme);
+
+      // The transition snapshot can intercept taps intended for either button.
+      function forwardClick(event) {
+        if (event.target !== document.documentElement || dialog.open) return;
+        for (const control of [themeButton, workButton]) {
+          const bounds = control.getBoundingClientRect();
+          if (event.clientX >= bounds.left && event.clientX <= bounds.right &&
+              event.clientY >= bounds.top && event.clientY <= bounds.bottom) {
+            transition.skipTransition();
+            control.click();
+            break;
+          }
+        }
+      }
+      document.addEventListener("click", forwardClick);
+      transition.finished.then(() => document.removeEventListener("click", forwardClick));
+    }
+
+    function switchTheme() {
+      const current = preference || document.documentElement.dataset.theme;
+      preference = current === "light" ? "dark" : "light";
+      revealTheme();
+      try {
+        localStorage.setItem("theme", preference);
+      } catch {
+        // Keep the explicit choice in memory for this page.
+      }
+    }
+
+    function projectMarkup(project, index) {
+      return `
+        <article>
+          <div class="project-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${project.icon}</svg>
+            <div>
+              <h3>${project.name}</h3>
+              <p>${project.category}</p>
+            </div>
+          </div>
+          <p>${project.summary}</p>
+          <details ${index === 0 ? "open" : ""}>
+            <summary aria-label="Technical details for ${project.name}">
+              Technical details
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </summary>
+            <ul class="highlights">
+              ${project.highlights.map(item => `<li>${item}</li>`).join("")}
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              ${project.technologies.map(tag => `<li>${tag}</li>`).join("")}
+            </ul>
+          </details>
+        </article>`;
+    }
+
+    function showProjects() {
+      document.activeViewTransition?.skipTransition();
+      list.innerHTML = projects.map(projectMarkup).join("");
+      dialog.showModal();
+      list.scrollTop = 0;
+      closeButton.focus({ preventScroll: true });
+    }
+
+    function revealDetails(event) {
+      const details = event.target;
+      if (!details.open || !details.contains(document.activeElement)) return;
+      const panel = list.getBoundingClientRect();
+      const section = details.getBoundingClientRect();
+      // Show the newly expanded content without scrolling its label out of view.
+      const offset = Math.min(section.bottom - panel.bottom + 12, section.top - panel.top - 12);
+      if (offset > 0) list.scrollTop += offset;
+    }
+
+    function scrollFromClose(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const page = list.clientHeight * 0.9;
+      const distance = {
+        ArrowUp: -40, ArrowDown: 40, PageUp: -page, PageDown: page,
+        Home: -list.scrollHeight, End: list.scrollHeight
+      }[event.key];
+      if (distance === undefined) return;
+      event.preventDefault();
+      list.scrollTop += distance;
+    }
+
+    function keepFocusInside(event) {
+      if (event.key !== "Tab") return;
+      const summaries = list.querySelectorAll("summary");
+      const last = summaries[summaries.length - 1];
+      const first = closeButton;
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+
+    function onBackdrop(event) {
+      if (event.target !== dialog) return false;
+      const bounds = dialog.getBoundingClientRect();
+      return event.clientX < bounds.left || event.clientX > bounds.right ||
+             event.clientY < bounds.top || event.clientY > bounds.bottom;
+    }
+
+    applyTheme();
+    systemTheme.addEventListener("change", applyTheme);
+    themeButton.addEventListener("click", switchTheme);
+    workButton.addEventListener("click", showProjects);
+    list.addEventListener("toggle", revealDetails, true);
+    dialog.addEventListener("keydown", keepFocusInside);
+    closeButton.addEventListener("keydown", scrollFromClose);
+    closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => workButton.focus({ preventScroll: true }));
+
+    // A drag that starts on a project and ends outside is not a backdrop click.
+    let startedOutside = false;
+    dialog.addEventListener("pointerdown", event => {
+      startedOutside = onBackdrop(event);
+    });
+    dialog.addEventListener("click", event => {
+      if (startedOutside && onBackdrop(event)) dialog.close();
+      startedOutside = false;
+    });
+  </script>
+</body>
+</html>
